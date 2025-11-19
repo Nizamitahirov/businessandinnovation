@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Business & Innovation Midterm Exam</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
+
+    :root {
+        --primary: #6366f1;
+        --primary-dark: #4f46e5;
+        --accent: #8b5cf6;
+        --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --card-bg: #ffffff;
+        --text: #1e293b;
+        --text-muted: #64748b;
+        --success: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    body {
+        background: var(--bg-gradient);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 15px;
+        color: var(--text);
+    }
+
+    /* --- Main Container --- */
+    .app-container {
+        width: 100%;
+        max-width: 850px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+        position: relative;
+        min-height: 650px;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.3s ease;
+    }
+
+    .screen {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 40px;
+        opacity: 0;
+        pointer-events: none;
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        transform: scale(0.95);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .screen.active {
+        opacity: 1;
+        pointer-events: all;
+        position: relative;
+        transform: scale(1);
+    }
+
+    /* --- Start Screen (Magnificent Design) --- */
+    .start-content {
+        text-align: center;
+        margin: auto;
+        max-width: 600px;
+    }
+
+    .hero-badge {
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        color: white;
+        padding: 8px 20px;
+        border-radius: 30px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        display: inline-block;
+        box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+    }
+
+    h1 {
+        font-size: 3rem;
+        line-height: 1.1;
+        background: linear-gradient(to right, #1e293b, #4f46e5);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 15px;
+        font-weight: 800;
+    }
+
+    .subtitle {
+        font-size: 1.2rem;
+        color: var(--text-muted);
+        margin-bottom: 40px;
+    }
+
+    .stats-row {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        padding: 15px 25px;
+        border-radius: 16px;
+        text-align: center;
+        min-width: 140px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-number {
+        display: block;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+    .stat-desc { font-size: 0.9rem; color: var(--text-muted); }
+
+    .pulse-btn {
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        color: white;
+        border: none;
+        padding: 18px 50px;
+        font-size: 1.2rem;
+        border-radius: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .pulse-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 35px rgba(99, 102, 241, 0.5);
+    }
+
+    /* --- Quiz Header --- */
+    .quiz-header {
+        padding: 20px 30px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255,255,255,0.8);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .timer-badge {
+        background: #fee2e2;
+        color: #ef4444;
+        padding: 8px 16px;
+        border-radius: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .progress-bar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        height: 4px;
+        background: #f1f5f9;
+        width: 100%;
+    }
+    .progress-fill {
+        height: 100%;
+        background: var(--primary);
+        width: 0%;
+        transition: width 0.5s ease;
+    }
+
+    /* --- Question Area --- */
+    .quiz-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 30px;
+    }
+
+    .tags-container {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .tag {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 8px;
+    }
+    .tag-easy { background: #dcfce7; color: #166534; }
+    .tag-medium { background: #fef9c3; color: #854d0e; }
+    .tag-hard { background: #fee2e2; color: #991b1b; }
+    .tag-topic { background: #e0e7ff; color: #3730a3; }
+
+    .question-text {
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin-bottom: 30px;
+        line-height: 1.4;
+    }
+
+    .options-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .option-card {
+        background: #fff;
+        border: 2px solid #e2e8f0;
+        padding: 18px 25px;
+        border-radius: 16px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    .option-card:hover:not(.disabled) {
+        border-color: var(--primary);
+        background: #eef2ff;
+    }
+
+    .option-card.correct {
+        border-color: var(--success);
+        background: #f0fdf4;
+        color: #15803d;
+    }
+
+    .option-card.wrong {
+        border-color: var(--danger);
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .option-card.disabled {
+        pointer-events: none;
+        opacity: 0.6;
+    }
+
+    /* --- Feedback Box (Crucial) --- */
+    .feedback-box {
+        margin-top: 30px;
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 25px;
+        border-left: 6px solid var(--primary);
+        display: none;
+        animation: slideUp 0.4s ease;
+    }
+
+    .feedback-box h4 {
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .feedback-ref {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #e2e8f0;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-style: italic;
+    }
+
+    /* --- Result Screen --- */
+    .result-circle {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: conic-gradient(var(--primary) 0%, #e2e8f0 0%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 30px;
+        position: relative;
+    }
+    
+    .result-circle::before {
+        content: "";
+        width: 150px;
+        height: 150px;
+        background: white;
+        border-radius: 50%;
+        position: absolute;
+    }
+
+    .result-score {
+        position: relative;
+        font-size: 3rem;
+        font-weight: 800;
+        color: var(--primary);
+    }
+
+    /* --- Footer --- */
+    .creator-footer {
+        margin-top: 20px;
+        text-align: center;
+        color: rgba(255,255,255,0.8);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Mobile */
+    @media (max-width: 600px) {
+        .screen { padding: 20px; }
+        h1 { font-size: 2rem; }
+        .question-text { font-size: 1.1rem; }
+        .option-card { padding: 15px; font-size: 0.9rem; }
+    }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- SCREEN 1: START -->
+    <div id="start-screen" class="screen active">
+        <div class="start-content">
+            <span class="hero-badge">Final Prep</span>
+            <h1>Business & Innovation</h1>
+            <p class="subtitle">Master the concepts of Innovation, Business Models, Design Thinking, and Ecosystems.</p>
+            
+            <div class="stats-row">
+                <div class="stat-card">
+                    <span class="stat-number">100</span>
+                    <span class="stat-desc">Questions</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">90</span>
+                    <span class="stat-desc">Minutes</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">3</span>
+                    <span class="stat-desc">Levels</span>
+                </div>
+            </div>
+
+            <button class="pulse-btn" onclick="startQuiz()">
+                Start Exam <i class="fa-solid fa-rocket"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: QUIZ -->
+    <div id="quiz-screen" class="screen" style="padding: 0;">
+        <div class="quiz-header">
+            <div style="font-weight: 700; color: var(--text-muted);">
+                Q <span id="q-curr">1</span> / <span id="q-total">100</span>
+            </div>
+            <div class="timer-badge">
+                <i class="fa-regular fa-clock"></i>
+                <span id="timer">90:00</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="quiz-body">
+            <div class="tags-container" id="q-tags">
+                <!-- Tags injected here -->
+            </div>
+
+            <div class="question-text" id="q-text">
+                Question loads here...
+            </div>
+
+            <div class="options-grid" id="options-container">
+                <!-- Options injected here -->
+            </div>
+
+            <!-- FEEDBACK SECTION -->
+            <div class="feedback-box" id="feedback-box">
+                <h4 id="fb-title">Explanation</h4>
+                <p id="fb-text" style="line-height: 1.6; color: var(--text-muted);">
+                    Explanation text...
+                </p>
+                <div class="feedback-ref">
+                    <i class="fa-solid fa-book-open"></i> Ref: <span id="fb-ref">Source</span>
+                </div>
+                <div style="margin-top: 20px; text-align: right;">
+                    <button class="pulse-btn" style="padding: 10px 30px; font-size: 1rem;" onclick="nextQuestion()">
+                        Next <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: RESULT -->
+    <div id="result-screen" class="screen">
+        <div class="start-content">
+            <h2 style="font-size: 2rem; margin-bottom: 30px; color: var(--text);">Exam Results</h2>
+            
+            <div class="result-circle" id="res-circle">
+                <div class="result-score" id="res-percent">0%</div>
+            </div>
+
+            <p id="res-msg" style="font-size: 1.2rem; margin-bottom: 30px; color: var(--text-muted);">Analysis</p>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <span class="stat-number" id="res-correct" style="color: var(--success)">0</span>
+                    <span class="stat-desc">Correct</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="res-wrong" style="color: var(--danger)">0</span>
+                    <span class="stat-desc">Incorrect</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="res-time" style="color: var(--text)">00:00</span>
+                    <span class="stat-desc">Time Used</span>
+                </div>
+            </div>
+
+            <button class="pulse-btn" onclick="location.reload()">
+                Take Again <i class="fa-solid fa-rotate-right"></i>
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<div class="creator-footer">
+    Created by Nizami Tahir © 2025
+</div>
+
+<script>
+    // --- 100 QUESTIONS DATABASE (With Explanation & Reference) ---
+    const db = [
+        // === EASY (25 Questions) ===
+        { q: "What is the fundamental difference between Invention and Innovation?", options: ["Invention is digital, Innovation is physical", "Invention is cost-based, Innovation is value-based", "Invention is a new idea; Innovation is applying it to create value", "There is no difference"], a: 2, type: "easy", topic: "Intro", exp: "Invention is just the idea (e.g., MP3 format), whereas Innovation is the commercialization/application of that idea (e.g., iPod).", ref: "Introduction - Invention vs Innovation" },
+        { q: "According to Peter Drucker, innovation is the specific instrument of:", options: ["Management", "Entrepreneurship", "Engineering", "Accounting"], a: 1, type: "easy", topic: "Intro", exp: "Drucker emphasized that innovation is the tool entrepreneurs use to exploit change as an opportunity.", ref: "Introduction - Definitions" },
+        { q: "Which block in the BMC describes 'How you make money'?", options: ["Cost Structure", "Key Resources", "Revenue Streams", "Channels"], a: 2, type: "easy", topic: "BMC", exp: "Revenue Streams represent the cash a company generates from each customer segment.", ref: "Business Model Canvas - Block 5" },
+        { q: "MVP stands for:", options: ["Most Valuable Player", "Maximum Viable Product", "Minimum Viable Product", "Minimum Value Prototype"], a: 2, type: "easy", topic: "Lean Startup", exp: "A Minimum Viable Product is the simplest version of a product that allows a team to collect the maximum amount of validated learning.", ref: "Lean Startup - MVP" },
+        { q: "Who wrote 'The Lean Startup'?", options: ["Steve Jobs", "Eric Ries", "Elon Musk", "Tim Brown"], a: 1, type: "easy", topic: "Lean Startup", exp: "Eric Ries authored 'The Lean Startup', introducing the Build-Measure-Learn loop.", ref: "Lean Startup - Origins" },
+        { q: "What is the first stage of Design Thinking?", options: ["Define", "Ideate", "Empathize", "Prototype"], a: 2, type: "easy", topic: "Design Thinking", exp: "Empathy is crucial to understand the users' needs and pain points before solving the problem.", ref: "Design Thinking - Process" },
+        { q: "Agile Innovation works in short cycles called:", options: ["Marathons", "Sprints", "Hikes", "Walks"], a: 1, type: "easy", topic: "Agile", exp: "Sprints are short, time-boxed periods (usually 1-3 weeks) where a team works to complete a set amount of work.", ref: "Agile Innovation" },
+        { q: "In Rogers' curve, who adopts first?", options: ["Early Majority", "Innovators", "Early Adopters", "Laggards"], a: 1, type: "easy", topic: "Theories", exp: "Innovators (2.5%) are the first individuals to adopt an innovation.", ref: "Rogers' Diffusion of Innovation" },
+        { q: "The Triple Helix involves: University, Industry, and ______?", options: ["Banks", "Government", "Startups", "Media"], a: 1, type: "easy", topic: "Ecosystem", exp: "The model explains innovation as the interaction between University, Industry, and Government.", ref: "Triple Helix Model" },
+        { q: "What does a Business Model explain?", options: ["Marketing plan", "How value is created, delivered, and captured", "Logo design", "Recruitment"], a: 1, type: "easy", topic: "BMI", exp: "This is the standard definition of a business model.", ref: "Business Model Innovation" },
+        { q: "Spotify's free version with ads is an example of:", options: ["Freemium", "Subscription", "Razor-blade", "Direct Sales"], a: 0, type: "easy", topic: "Business Models", exp: "Freemium offers basic services for free while charging for premium features.", ref: "Business Models - Freemium" },
+        { q: "Which company failed due to lack of innovation in digital imaging?", options: ["Canon", "Nikon", "Kodak", "Sony"], a: 2, type: "easy", topic: "Case Study", exp: "Kodak failed to adapt to the digital revolution despite inventing the technology.", ref: "Case Studies - Kodak" },
+        { q: "Brainstorming happens in which Design Thinking phase?", options: ["Empathize", "Define", "Ideate", "Test"], a: 2, type: "easy", topic: "Design Thinking", exp: "Ideate is the phase for generating a wide range of ideas (Divergent thinking).", ref: "Design Thinking - Ideate" },
+        { q: "What is a Prototype?", options: ["Final Product", "A tangible model to test ideas", "Business Plan", "Marketing Ad"], a: 1, type: "easy", topic: "Design Thinking", exp: "Prototypes are used to build to learn, not to show perfection.", ref: "Design Thinking - Prototype" },
+        { q: "A 'Pivot' means:", options: ["Quitting", "Changing strategy based on learning", "Firing staff", "Expanding"], a: 1, type: "easy", topic: "Lean Startup", exp: "A pivot is a structured course correction designed to test a new fundamental hypothesis.", ref: "Lean Startup - Pivot" },
+        { q: "Uber is an example of:", options: ["Manufacturer", "Platform / Marketplace", "Subscription", "Franchise"], a: 1, type: "easy", topic: "Business Models", exp: "Uber connects drivers and riders, acting as a platform.", ref: "Business Models - Platform" },
+        { q: "What creates the 'Enabling Environment' in an ecosystem?", options: ["Startups", "Government (Macro)", "Users", "Universities"], a: 1, type: "easy", topic: "Ecosystem", exp: "The Government (Macro layer) sets policies, laws, and infrastructure.", ref: "Ecosystem Layers" },
+        { q: "Which tool visualizes Agile workflow?", options: ["Gantt Chart", "Kanban Board", "Excel", "Word"], a: 1, type: "easy", topic: "Agile", exp: "Kanban boards (To Do, Doing, Done) visualize the flow of work.", ref: "Agile Tools" },
+        { q: "Cost Structure in BMC includes:", options: ["Revenue", "Fixed and Variable Costs", "Partners", "Customers"], a: 1, type: "easy", topic: "BMC", exp: "It describes all costs incurred to operate a business model.", ref: "BMC - Cost Structure" },
+        { q: "Open Innovation was defined by:", options: ["Steve Jobs", "Henry Chesbrough", "Bill Gates", "Peter Thiel"], a: 1, type: "easy", topic: "Open Innovation", exp: "Henry Chesbrough coined the term Open Innovation in 2003.", ref: "Open Innovation" },
+        { q: "What is 'Cannibalization'?", options: ["Eating competitors", "New products eating existing profits", "Merging companies", "Expanding markets"], a: 1, type: "easy", topic: "BMI", exp: "It occurs when a new product/model takes sales away from the same company's existing products (e.g., Netflix Streaming vs DVD).", ref: "BMI Challenges" },
+        { q: "Amazon's 'Two-Pizza Team' rule supports:", options: ["Agile/Small teams", "Large meetings", "Free lunch", "Cost cutting"], a: 0, type: "easy", topic: "Agile", exp: "Small teams (fed by 2 pizzas) communicate better and move faster.", ref: "Agile Examples - Amazon" },
+        { q: "Universities primarily provide:", options: ["Capital", "Talent and Knowledge", "Laws", "Customers"], a: 1, type: "easy", topic: "Ecosystem", exp: "Universities are the source of human capital (talent) and research.", ref: "Ecosystem Roles" },
+        { q: "What comes after 'Build' in Lean Startup?", options: ["Sell", "Measure", "Learn", "Pivot"], a: 1, type: "easy", topic: "Lean Startup", exp: "The cycle is Build -> Measure -> Learn.", ref: "Lean Startup - Cycle" },
+        { q: "Which is a 'Macro' ecosystem layer?", options: ["Startups", "Accelerators", "National Policy", "Coworking"], a: 2, type: "easy", topic: "Ecosystem", exp: "Macro refers to the high-level environment like laws and culture.", ref: "Ecosystem Layers" },
+
+        // === MEDIUM (25 Questions) ===
+        { q: "Which type of innovation reconfigures existing components (e.g., Sony Walkman)?", options: ["Radical", "Architectural", "Incremental", "Process"], a: 1, type: "medium", topic: "Types", exp: "Architectural innovation changes the way components are linked together.", ref: "Types of Innovation" },
+        { q: "Schumpeter's 'Creative Destruction' implies:", options: ["Innovation is gentle", "Old industries must die for new ones to emerge", "Government should save old firms", "Innovation destroys value"], a: 1, type: "medium", topic: "Theories", exp: "It describes the process of industrial mutation that incessantly revolutionizes the economic structure.", ref: "Theories - Schumpeter" },
+        { q: "In BMC, 'Channels' refers to:", options: ["Supply chain", "Touchpoints to deliver value to customers", "Communication within the team", "Revenue sources"], a: 1, type: "medium", topic: "BMC", exp: "Channels are how a company communicates with and reaches its customer segments.", ref: "BMC - Channels" },
+        { q: "Which is NOT part of the Innovation Mindset?", options: ["Curiosity", "Risk Tolerance", "Customer Obsession", "Maintaining Status Quo"], a: 3, type: "medium", topic: "Mindset", exp: "Innovators challenge the status quo; they do not maintain it.", ref: "Innovation Mindset" },
+        { q: "Clayton Christensen said Disruptive Innovation starts in:", options: ["High-end markets", "Niche/Low-end markets", "Research labs", "Mainstream markets"], a: 1, type: "medium", topic: "Theories", exp: "It starts in markets that are overlooked by incumbents.", ref: "Disruptive Innovation" },
+        { q: "Which is a 'Pay-Per-Use' model?", options: ["Netflix", "AWS (Cloud)", "Gym Membership", "Buying software"], a: 1, type: "medium", topic: "BMI", exp: "AWS charges based on the exact usage (compute/storage hours).", ref: "Business Models" },
+        { q: "The 'Define' stage in Design Thinking results in:", options: ["A Prototype", "A Problem Statement (POV)", "A Solution", "User Interview"], a: 1, type: "medium", topic: "Design Thinking", exp: "The goal is to craft a meaningful and actionable problem statement (Point of View).", ref: "Design Thinking - Define" },
+        { q: "What differentiates Agile from Waterfall?", options: ["Agile is cheaper", "Agile is iterative; Waterfall is linear", "Waterfall is faster", "Agile has no planning"], a: 1, type: "medium", topic: "Agile", exp: "Waterfall is sequential (step-by-step), while Agile is iterative and cyclic.", ref: "Agile vs Traditional" },
+        { q: "A 'Concierge MVP' involves:", options: ["An AI bot", "Manual human effort to simulate service", "A landing page", "A video"], a: 1, type: "medium", topic: "Lean Startup", exp: "You manually perform the service for early customers to learn their needs.", ref: "MVP Types" },
+        { q: "Which represents the 'Meso' layer of an ecosystem?", options: ["National Law", "Startups", "Incubators & Clusters", "Investors"], a: 2, type: "medium", topic: "Ecosystem", exp: "Meso institutions (hubs, clusters) bridge the gap between policy and startups.", ref: "Ecosystem Layers" },
+        { q: "The Razor-and-Blade model works by:", options: ["High margin on core, low on consumables", "Low margin on core, high on consumables", "Subscription only", "Free core product"], a: 1, type: "medium", topic: "BMI", exp: "Profit comes from the recurring purchase of the high-margin consumables (blades/ink).", ref: "Business Models - Razor-Blade" },
+        { q: "Empathy Maps do NOT track:", options: ["Says", "Thinks", "Costs", "Feels"], a: 2, type: "medium", topic: "Design Thinking", exp: "Empathy maps focus on the user's internal and external experience (Says, Thinks, Does, Feels), not costs.", ref: "Design Thinking - Tools" },
+        { q: "What is the main risk of the Platform model?", options: ["High costs", "Chicken-and-egg (Critical Mass)", "Low technology", "Too many employees"], a: 1, type: "medium", topic: "BMI", exp: "Platforms struggle to get both sides (producers and consumers) on board simultaneously.", ref: "Business Models - Platform" },
+        { q: "Netflix vs Blockbuster is an example of:", options: ["Process Innovation", "Business Model Innovation", "Marketing Innovation", "Incremental Innovation"], a: 1, type: "medium", topic: "Case Study", exp: "Netflix changed the business model from rental per unit to subscription streaming.", ref: "Case Studies" },
+        { q: "Agile 'Retrospectives' are for:", options: ["Planning the next sprint", "Team reflection and improvement", "Demoing the product", "Firing people"], a: 1, type: "medium", topic: "Agile", exp: "The team discusses what went well and what can be improved.", ref: "Agile Tools" },
+        { q: "Venture Capitalists (VCs) focus on:", options: ["Low risk, low return", "High risk, high growth potential", "Loans with interest", "Charity"], a: 1, type: "medium", topic: "Ecosystem", exp: "VCs invest in high-risk startups expecting massive returns (scale).", ref: "Ecosystem Actors" },
+        { q: "Why did Airbnb use professional photography?", options: ["Marketing stunt", "Empathy revealed trust issues with bad photos", "To sell cameras", "Founders were photographers"], a: 1, type: "medium", topic: "Design Thinking", exp: "They realized users didn't trust listings with dark/blurry photos.", ref: "Design Thinking - Airbnb Case" },
+        { q: "The 'S-Curve' start is characterized by:", options: ["Rapid growth", "Slow adoption/high effort", "Maturity", "Decline"], a: 1, type: "medium", topic: "Theories", exp: "Early innovation faces technical hurdles and skepticism.", ref: "S-Curve" },
+        { q: "Dropbox's MVP was a:", options: ["Working Beta", "Explainer Video", "Physical product", "Landing Page"], a: 1, type: "medium", topic: "Lean Startup", exp: "A 3-minute video validated demand without building the complex tech first.", ref: "Lean Startup - MVP Examples" },
+        { q: "In BMC, Key Activities are:", options: ["What you sell", "What you must do to make the model work", "Your partners", "Your customers"], a: 1, type: "medium", topic: "BMC", exp: "These are the most important actions a company must take to operate successfully.", ref: "BMC - Key Activities" },
+        { q: "Circular Economy focuses on:", options: ["Take-Make-Dispose", "Reuse, Repair, Recycle", "Digital only", "Subscription"], a: 1, type: "medium", topic: "BMI", exp: "It aims to eliminate waste by keeping resources in use for as long as possible.", ref: "Business Models - Circular" },
+        { q: "Quadruple Helix adds which actor?", options: ["Military", "Civil Society / Users", "Foreign Govs", "Banks"], a: 1, type: "medium", topic: "Ecosystem", exp: "It incorporates the public/users into the innovation system.", ref: "Triple Helix" },
+        { q: "Human-Centered Innovation = Desirability + Feasibility + ?", options: ["Scalability", "Viability", "Reliability", "Creativity"], a: 1, type: "medium", topic: "HCI", exp: "Viability ensures the solution makes business sense.", ref: "Human-Centered Innovation" },
+        { q: "Innovation Hubs differ from Clusters because:", options: ["Hubs are virtual", "Hubs are organized spaces/centers; Clusters are geographic regions", "Clusters are smaller", "They are the same"], a: 1, type: "medium", topic: "Ecosystem", exp: "A Hub is a facility (e.g., Station F); a Cluster is a region (e.g., Silicon Valley).", ref: "Hubs vs Clusters" },
+        { q: "An 'Innovation Cluster' is:", options: ["A single building", "Geographic concentration of interconnected firms", "A software", "A government policy"], a: 1, type: "medium", topic: "Ecosystem", exp: "Clusters (like Silicon Valley) benefit from proximity and spillover effects.", ref: "Innovation Clusters" },
+
+        // === HARD (50 Questions) ===
+        { q: "Apple's 2007 iPhone launch is best described as:", options: ["Incremental Innovation", "Architectural Innovation (Phone + Net + iPod)", "Process Innovation", "Efficiency Innovation"], a: 1, type: "hard", topic: "Types", exp: "Apple combined existing technologies (touch, phone, internet) in a novel architecture.", ref: "Types of Innovation - Architectural" },
+        { q: "Why is 'Desirability' the starting point in Human-Centered Innovation?", options: ["It's cheapest", "If people don't want it, viability/feasibility don't matter", "Engineers prefer it", "Investors require it"], a: 1, type: "hard", topic: "HCI", exp: "Solving a real human need is the foundation; building something nobody wants is a waste.", ref: "Human-Centered Innovation" },
+        { q: "In Lean Startup, 'Validated Learning' is achieved by:", options: ["Focus groups", "Empirical data from real user behavior (Experiments)", "Expert opinion", "Market reports"], a: 1, type: "hard", topic: "Lean Startup", exp: "It relies on testing hypotheses with real customers, not just asking them opinions.", ref: "Lean Startup" },
+        { q: "Which BMC block connects Value Proposition to Customer Segments?", options: ["Key Resources", "Relationships", "Channels", "Activities"], a: 2, type: "hard", topic: "BMC", exp: "Channels are the means by which the Value Proposition is delivered to Customers.", ref: "BMC - Channels" },
+        { q: "Tesla's business model innovation includes:", options: ["Selling through dealerships", "Direct-to-consumer sales & software updates", "Hybrid engines", "Advertising on TV"], a: 1, type: "hard", topic: "Case Study", exp: "Tesla bypassed dealers and introduced over-the-air updates, changing the auto business model.", ref: "Case Studies - Tesla" },
+        { q: "The 'Wizard of Oz' MVP differs from 'Concierge' because:", options: ["Concierge is automated", "Wizard of Oz hides the human effort; Concierge exposes it", "Wizard is cheaper", "Concierge is for software"], a: 1, type: "hard", topic: "Lean Startup", exp: "In Wizard of Oz, the user thinks it's automated. In Concierge, the user knows a human is helping.", ref: "MVP Types" },
+        { q: "In Design Thinking, 'How Might We' questions are used to:", options: ["Test prototypes", "Reframe problems as opportunities", "Gather data", "Finalize the solution"], a: 1, type: "hard", topic: "Design Thinking", exp: "They open up the design space for creative ideation.", ref: "Design Thinking - Define" },
+        { q: "Which is a 'Back Stage' component of the BMC?", options: ["Customer Segments", "Channels", "Key Partners", "Revenue Streams"], a: 2, type: "hard", topic: "BMC", exp: "Back Stage includes Key Partners, Key Activities, and Key Resources (the efficiency side).", ref: "BMC Structure" },
+        { q: "Open Innovation's main premise is:", options: ["Patents are useless", "Not all smart people work for you (Inflow/Outflow of knowledge)", "Outsourcing is cheaper", "Open source everything"], a: 1, type: "hard", topic: "Open Innovation", exp: "It acknowledges that valuable knowledge exists outside the firm and should be leveraged.", ref: "Open Innovation" },
+        { q: "Israel's ecosystem success is attributed to:", options: ["Tourism", "Military R&D spillover & VC density", "Banking secrecy", "Cheap labor"], a: 1, type: "hard", topic: "Ecosystem", exp: "The link between military technology units and the startup sector is a key driver.", ref: "Case Studies - Israel" },
+        { q: "Agile 'User Stories' follow the format:", options: ["I want feature X", "As a [user], I want [action] so that [benefit]", "Code this function", "Design this page"], a: 1, type: "hard", topic: "Agile", exp: "This format keeps the focus on user value rather than technical specs.", ref: "Agile Tools" },
+        { q: "The Metro Ticket Machine case highlighted the need for:", options: ["Better technology", "Understanding user context (rush hour stress)", "Cheaper tickets", "More staff"], a: 1, type: "hard", topic: "Design Thinking", exp: "Observing the stress of queuing showed the need for speed and simplicity.", ref: "Design Thinking - Case" },
+        { q: "What is 'Platform Leakage'?", options: ["Data theft", "Users bypassing the platform to transact directly", "Server crash", "Losing money"], a: 1, type: "hard", topic: "BMI Risks", exp: "When users meet on the platform but pay offline to avoid commissions (e.g., hiring a cleaner directly).", ref: "BMI Risks" },
+        { q: "In the S-Curve, 'Maturity' signals:", options: ["Rapid growth", "Slow growth and need for new innovation", "Start of the curve", "Peak investment"], a: 1, type: "hard", topic: "Theories", exp: "When a technology matures, performance improvements slow down, signaling time for disruption.", ref: "S-Curve" },
+        { q: "Google's '20% Time' policy is an example of:", options: ["Cost cutting", "Structural support for internal innovation (Intrapreneurship)", "Agile methodology", "Lean manufacturing"], a: 1, type: "hard", topic: "Culture", exp: "It encourages employees to spend time on side projects (led to Gmail, AdSense).", ref: "Innovation Culture" },
+        { q: "Which is NOT a benefit of Ecosystems?", options: ["Resource sharing", "Faster diffusion", "Reduced competition", "Risk sharing"], a: 2, type: "hard", topic: "Ecosystem", exp: "Ecosystems increase collaboration, but competition often remains or intensifies.", ref: "Why Ecosystems Matter" },
+        { q: "Nespresso's 'Lock-in' strategy relies on:", options: ["Contracts", "Proprietary pods (consumables) compatible only with their machines", "Patents only", "Membership fees"], a: 1, type: "hard", topic: "BMI", exp: "This creates high switching costs for the customer.", ref: "Business Models - Razor-Blade" },
+        { q: "In Agile, the 'Product Owner' is responsible for:", options: ["Writing code", "Prioritizing the backlog and maximizing value", "Managing the team", "Designing the UI"], a: 1, type: "hard", topic: "Agile", exp: "The Product Owner represents the stakeholder and decides *what* to build.", ref: "Agile Roles" },
+        { q: "Affinity Mapping is used after which phase?", options: ["Ideate", "Empathize (to sort observations)", "Test", "Prototype"], a: 1, type: "hard", topic: "Design Thinking", exp: "It groups scattered insights from user research into themes.", ref: "Design Thinking - Define" },
+        { q: "Which represents 'Radical Innovation'?", options: ["New flavor of Coke", "The first Smartphone", "Faster car engine", "Discounted price"], a: 1, type: "hard", topic: "Types", exp: "It represents a major breakthrough, unlike incremental improvements.", ref: "Types of Innovation" },
+        { q: "Corporate Venture Capital (CVC) aims to:", options: ["Make quick cash", "Gain strategic access to external innovation", "Buy competitors", "Pay dividends"], a: 1, type: "hard", topic: "Ecosystem", exp: "CVCs invest to keep a window open on new technologies.", ref: "Corporate Innovation" },
+        { q: "What is the 'Chicken-and-Egg' problem in Platforms?", options: ["Farming issues", "Getting both producers and consumers on board simultaneously", "Pricing strategy", "Hardware vs Software"], a: 1, type: "hard", topic: "BMI", exp: "A platform has no value to one side without the other side being present.", ref: "BMI Risks" },
+        { q: "Design Thinking is 'Non-linear' because:", options: ["It has no steps", "You loop back to previous stages based on insights", "It is chaotic", "It takes forever"], a: 1, type: "hard", topic: "Process", exp: "Testing might reveal you defined the problem wrong, sending you back to Define.", ref: "Design Thinking Process" },
+        { q: "Which is a 'Fixed Cost' in BMC?", options: ["Raw materials", "Rent / Salaries", "Sales commission", "Shipping fees"], a: 1, type: "hard", topic: "BMC", exp: "Fixed costs remain the same regardless of volume.", ref: "BMC - Cost Structure" },
+        { q: "Amazon's 'Working Backwards' starts with:", options: ["Coding", "A Press Release announcing the finished product", "A business plan", "Hiring"], a: 1, type: "hard", topic: "Methodology", exp: "They write the press release first to ensure clarity of customer value.", ref: "Innovation Mindset" },
+        { q: "In Innovation Ecosystems, 'Meso' layer connects:", options: ["Startups to Customers", "Macro policy to Micro actors (e.g., Incubators)", "Banks to Gov", "Local to Global"], a: 1, type: "hard", topic: "Ecosystem", exp: "Meso layer includes institutions like accelerators that implement policy to help startups.", ref: "Ecosystem Layers" },
+        { q: "The 'Laggards' in Rogers' curve (16%) adopt when:", options: ["It's cool", "They are forced to or have no choice", "Price drops", "It's beta"], a: 1, type: "hard", topic: "Theories", exp: "They are traditionalists and the last to adopt.", ref: "Diffusion of Innovation" },
+        { q: "A 'Landing Page MVP' primarily tests:", options: ["Functionality", "Value Proposition & Demand", "Server load", "Design aesthetics"], a: 1, type: "hard", topic: "Lean Startup", exp: "It measures interest (sign-ups) before the product exists.", ref: "MVP Types" },
+        { q: "Data-Driven models (Google/FB) effectively sell:", options: ["Software", "Attention/Prediction to advertisers", "Hardware", "Content"], a: 1, type: "hard", topic: "BMI", exp: "The user is the product; their attention/data is sold.", ref: "Business Models - Data" },
+        { q: "Why is 'Feasibility' important in Human-Centered Innovation?", options: ["It saves money", "Ensures the solution is technically possible", "Users love tech", "It creates demand"], a: 1, type: "hard", topic: "HCI", exp: "A desirable solution is useless if it cannot be built (Feasibility).", ref: "Human-Centered Innovation" },
+        { q: "Airbnb's 'Belong Anywhere' is a:", options: ["Slogan", "Value Proposition shift", "Feature", "Campaign"], a: 1, type: "hard", topic: "Case Study", exp: "They shifted from selling 'cheap rooms' to 'belonging'.", ref: "Case Studies - Airbnb" },
+        { q: "Which allows 'Spillover Effects' in clusters?", options: ["Patents", "Proximity of talent and informal knowledge exchange", "NDAs", "Remote work"], a: 1, type: "hard", topic: "Ecosystem", exp: "Physical proximity allows ideas to flow freely between people/companies.", ref: "Innovation Clusters" },
+        { q: "Agile's 'Kanban Board' columns usually are:", options: ["Idea, Build, Sell", "To Do, In Progress, Done", "Q1, Q2, Q3", "Plan, Do, Check"], a: 1, type: "hard", topic: "Agile", exp: "It visualizes the workflow status.", ref: "Agile Tools" },
+        { q: "What is 'Shadowing' in research?", options: ["Following a user without interfering", "Working in the dark", "Copying a competitor", "Ignoring data"], a: 1, type: "hard", topic: "Design Thinking", exp: "Observational method to see real behavior.", ref: "Design Thinking Tools" },
+        { q: "The primary goal of 'Customer Relationships' in BMC is:", options: ["Selling", "Acquisition, Retention, and Upselling", "Delivery", "Support"], a: 1, type: "hard", topic: "BMC", exp: "It defines how you get, keep, and grow customers.", ref: "BMC - Relationships" },
+        { q: "Which innovation type changes 'Who the customer is'?", options: ["Incremental", "Disruptive", "Process", "Service"], a: 1, type: "hard", topic: "Types", exp: "Disruptive innovation often targets non-consumers or low-end markets first.", ref: "Disruptive Innovation" },
+        { q: "Spotify 'Squads' are:", options: ["Large groups", "Autonomous, cross-functional small teams", "Managers", "Support staff"], a: 1, type: "hard", topic: "Agile", exp: "Squads have end-to-end responsibility for a feature.", ref: "Agile Examples" },
+        { q: "A 'Concierge MVP' is best for:", options: ["Scaling fast", "Learning deep customer needs manually before coding", "Saving time", "Testing visual design"], a: 1, type: "hard", topic: "Lean Startup", exp: "It provides high-touch learning but doesn't scale.", ref: "MVP Types" },
+        { q: "The Triple Helix aims to create a:", options: ["Monopoly", "Knowledge-based Economy", "Socialist state", "Corporate state"], a: 1, type: "hard", topic: "Ecosystem", exp: "The synergy drives knowledge-based economic development.", ref: "Triple Helix" },
+        { q: "In BMC, 'Key Partners' helps to:", options: ["Increase risk", "Reduce risk and optimize resources", "Increase costs", "Slow down"], a: 1, type: "hard", topic: "BMC", exp: "Partnerships help acquire resources you don't own.", ref: "BMC - Partners" },
+        { q: "Why did BlackBerry ignore the iPhone?", options: ["It was too cheap", "They thought users prioritized keyboard/email over touch/apps", "They had no money", "They were busy"], a: 1, type: "hard", topic: "Case Study", exp: "They misjudged the market shift towards app ecosystems and touch interfaces.", ref: "Case Studies - BlackBerry" },
+        { q: "Innovation is specific to 'Entrepreneurship' because:", options: ["It's risky", "Entrepreneurs convert innovation into economic resources", "Big companies can't do it", "It requires luck"], a: 1, type: "hard", topic: "Intro", exp: "Drucker defined it as the specific tool entrepreneurs use.", ref: "Introduction" },
+        { q: "The 'Linear Model' of innovation (Research -> Product) is replaced by:", options: ["No model", "Interactive / Ecosystem models", "Chaos", "Government mandate"], a: 1, type: "hard", topic: "Ecosystem", exp: "Innovation is now seen as a complex, interactive system.", ref: "Ecosystem Models" },
+        { q: "Storyboarding helps to:", options: ["Write code", "Visualize the context of user experience", "Calculate budget", "Hire staff"], a: 1, type: "hard", topic: "Design Thinking", exp: "It helps map out the user journey visually.", ref: "Design Thinking - Prototype" },
+        { q: "The 'Freemium' risk is:", options: ["Too many paid users", "Conversion rate of free-to-paid is too low to cover costs", "No users", "High ad revenue"], a: 1, type: "hard", topic: "BMI Risks", exp: "If free users don't upgrade, the costs of serving them can bankrupt the firm.", ref: "Business Models - Freemium" },
+        { q: "Agile emphasizes:", options: ["Documentation over software", "Customer collaboration over contract negotiation", "Following a plan", "Processes over people"], a: 1, type: "hard", topic: "Agile", exp: "This is a core value of the Agile Manifesto.", ref: "Agile Principles" },
+        { q: "Which is a 'Digital Infrastructure' (Macro)?", options: ["A laptop", "High-speed internet / 5G / Data laws", "A website", "A server room"], a: 1, type: "hard", topic: "Ecosystem", exp: "National connectivity and data regulation are macro enablers.", ref: "Ecosystem Layers" },
+        { q: "User Persona creation happens in which phase?", options: ["Ideate", "Define (Synthesis)", "Test", "Prototype"], a: 1, type: "hard", topic: "Design Thinking", exp: "Personas are created during the Define phase based on Empathy research.", ref: "Design Thinking - Define" },
+        { q: "Webvan (1999) failed in groceries because:", options: ["No demand", "Scaled too fast (Timing) with high infra costs before validation", "Food spoiled", "No internet"], a: 1, type: "hard", topic: "BMI Challenges", exp: "They committed the classic mistake of scaling prematurely without validating the model.", ref: "Case Studies - Webvan" },
+        { q: "The ultimate goal of the Innovation Ecosystem is:", options: ["Profit", "Sustainable economic growth and societal value", "Universities ranking", "More startups"], a: 1, type: "hard", topic: "Ecosystem", exp: "It creates value for the whole society/economy, not just one firm.", ref: "Ecosystem Goal" }
+    ];
+
+    // --- LOGIC ---
+    let currentQIndex = 0;
+    let score = 0;
+    let timer = 90 * 60;
+    let timerInterval;
+    let startTime = new Date();
+
+    const screens = {
+        start: document.getElementById('start-screen'),
+        quiz: document.getElementById('quiz-screen'),
+        result: document.getElementById('result-screen')
+    };
+
+    function showScreen(id) {
+        Object.values(screens).forEach(s => {
+            s.classList.remove('active');
+            // Small delay for CSS transition
+            setTimeout(() => {
+               if(!s.classList.contains('active')) s.style.display = 'none';
+            }, 400); 
+        });
+        const target = screens[id];
+        target.style.display = 'flex';
+        setTimeout(() => target.classList.add('active'), 50);
+    }
+
+    function startQuiz() {
+        currentQIndex = 0;
+        score = 0;
+        timer = 90 * 60;
+        startTime = new Date();
+        
+        // Show quiz screen properly
+        document.getElementById('start-screen').classList.remove('active');
+        setTimeout(() => document.getElementById('start-screen').style.display = 'none', 400);
+        
+        const qScreen = document.getElementById('quiz-screen');
+        qScreen.style.display = 'flex';
+        setTimeout(() => qScreen.classList.add('active'), 50);
+
+        loadQuestion();
+        startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timer--;
+            let m = Math.floor(timer / 60);
+            let s = timer % 60;
+            document.getElementById('timer').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+            if (timer <= 0) endQuiz();
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        const q = db[currentQIndex];
+        
+        document.getElementById('q-curr').innerText = currentQIndex + 1;
+        document.getElementById('q-total').innerText = db.length;
+        
+        let badgeClass = q.type === 'easy' ? 'tag-easy' : q.type === 'medium' ? 'tag-medium' : 'tag-hard';
+        document.getElementById('q-tags').innerHTML = `
+            <span class="tag ${badgeClass}">${q.type.toUpperCase()}</span>
+            <span class="tag tag-topic">${q.topic}</span>
+        `;
+
+        document.getElementById('q-text').innerText = q.q;
+        
+        const progress = ((currentQIndex) / db.length) * 100;
+        document.getElementById('progress-fill').style.width = `${progress}%`;
+
+        // Reset UI
+        document.getElementById('feedback-box').style.display = 'none';
+        document.getElementById('options-container').innerHTML = '';
+
+        q.options.forEach((opt, idx) => {
+            const div = document.createElement('div');
+            div.className = 'option-card';
+            div.innerHTML = `<span>${opt}</span> <i class="fa-regular fa-circle"></i>`;
+            div.onclick = () => checkAnswer(idx, div);
+            document.getElementById('options-container').appendChild(div);
+        });
+    }
+
+    function checkAnswer(selectedIdx, el) {
+        const q = db[currentQIndex];
+        const options = document.querySelectorAll('.option-card');
+        
+        options.forEach(o => o.classList.add('disabled'));
+
+        const fbBox = document.getElementById('feedback-box');
+        
+        if (selectedIdx === q.a) {
+            el.classList.add('correct');
+            el.querySelector('i').className = 'fa-solid fa-circle-check';
+            score++;
+            fbBox.style.borderLeftColor = 'var(--success)';
+            document.getElementById('fb-title').innerText = 'Correct!';
+            document.getElementById('fb-title').style.color = 'var(--success)';
+        } else {
+            el.classList.add('wrong');
+            el.querySelector('i').className = 'fa-solid fa-circle-xmark';
+            
+            options[q.a].classList.add('correct');
+            options[q.a].querySelector('i').className = 'fa-solid fa-circle-check';
+            
+            fbBox.style.borderLeftColor = 'var(--danger)';
+            document.getElementById('fb-title').innerText = 'Incorrect';
+            document.getElementById('fb-title').style.color = 'var(--danger)';
+        }
+
+        document.getElementById('fb-text').innerText = q.exp;
+        document.getElementById('fb-ref').innerText = q.ref;
+        fbBox.style.display = 'block';
+        
+        // Auto scroll to feedback
+        fbBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function nextQuestion() {
+        if (currentQIndex < db.length - 1) {
+            currentQIndex++;
+            loadQuestion();
+        } else {
+            endQuiz();
+        }
+    }
+
+    function endQuiz() {
+        clearInterval(timerInterval);
+        
+        document.getElementById('quiz-screen').classList.remove('active');
+        setTimeout(() => document.getElementById('quiz-screen').style.display = 'none', 400);
+        
+        const resScreen = document.getElementById('result-screen');
+        resScreen.style.display = 'flex';
+        setTimeout(() => resScreen.classList.add('active'), 50);
+
+        const total = db.length;
+        const percent = Math.round((score / total) * 100);
+        
+        // Time
+        const endT = new Date();
+        const diff = Math.floor((endT - startTime) / 1000);
+        const m = Math.floor(diff / 60);
+        const s = diff % 60;
+
+        document.getElementById('res-percent').innerText = `${percent}%`;
+        document.getElementById('res-correct').innerText = score;
+        document.getElementById('res-wrong').innerText = total - score;
+        document.getElementById('res-time').innerText = `${m}m ${s}s`;
+
+        // Chart Color
+        let color = percent >= 70 ? 'var(--success)' : percent >= 50 ? 'var(--warning)' : 'var(--danger)';
+        document.getElementById('res-circle').style.background = `conic-gradient(${color} ${percent}%, #e2e8f0 0%)`;
+        document.getElementById('res-percent').style.color = color;
+
+        let msg = "";
+        if(percent >= 90) msg = "Outstanding! You are an Innovation Expert. 🚀";
+        else if(percent >= 70) msg = "Great Job! You're ready for the Midterm. 👍";
+        else if(percent >= 50) msg = "Passed. Review the Hard topics. 📚";
+        else msg = "Keep studying! You can do better. ⚠️";
+        
+        document.getElementById('res-msg').innerText = msg;
+    }
+</script>
+
+</body>
+</html>
